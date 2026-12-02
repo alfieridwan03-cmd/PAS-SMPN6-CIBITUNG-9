@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi TIK Kelas IX - Almira Aisyah</title>
+<style>
+:root{--blue:#174ea6;--pale:#eef4ff;--ink:#172033;--muted:#64748b;--line:#d8e0ec;--green:#166534;--red:#9a3412}
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:var(--ink);font:16px/1.55 Arial,sans-serif;padding:18px}
+.wrap{max-width:980px;margin:auto;background:#fff;padding:26px;border-radius:16px;box-shadow:0 8px 28px #1e293b12}
+h1{font-size:1.55rem;margin:0 0 8px}.muted,.hint{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.stat{background:var(--pale);padding:13px;border-radius:10px}.stat b{display:block;font-size:1.1rem}
+input[type=text],textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font:inherit}textarea{min-height:115px;resize:vertical}
+button{border:0;border-radius:8px;background:var(--blue);color:#fff;padding:11px 16px;font:inherit;cursor:pointer}
+button.secondary{background:#e8edf5;color:var(--ink)}button:disabled{opacity:.45;cursor:not-allowed}.hidden{display:none!important}
+.bar{height:9px;background:#e7edf5;border-radius:9px;overflow:hidden;margin:15px 0}.bar span{display:block;height:100%;background:var(--blue);width:0}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.pill{background:var(--pale);color:var(--blue);padding:4px 10px;border-radius:20px;font-size:.85rem;font-weight:bold}
+.question{font-size:1.12rem;margin:20px 0}.option{display:flex;gap:10px;padding:12px;border:1px solid var(--line);border-radius:9px;margin:9px 0;cursor:pointer}
+.option:hover{background:#f8faff}.option input{margin-top:5px}.feedback{padding:14px;border-radius:9px;margin-top:15px;background:#f1f5f9}
+.good{background:#effaf2;border-left:4px solid var(--green)}.bad{background:#fff4ed;border-left:4px solid var(--red)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}.essay{border:1px solid var(--line);padding:16px;border-radius:10px;margin:16px 0}
+.essay h3{margin:0 0 8px}.rubric{background:#f7f9fc;padding:12px;border-radius:8px;margin-top:10px}
+.result{text-align:center}.score{font-size:2.3rem;font-weight:bold;color:var(--blue)}.review{text-align:left;border-top:1px solid var(--line);padding-top:15px;margin-top:20px}
+.small{font-size:.92rem}.tag{display:inline-block;background:#f1f5f9;padding:3px 8px;border-radius:6px}
+@media(max-width:600px){body{padding:8px}.wrap{padding:17px}.stats{grid-template-columns:1fr}.question{font-size:1.02rem}.nav{flex-wrap:wrap}.nav>div{display:flex;gap:6px}}
+</style></head>
+<body><main class="wrap">
+<section id="login">
+<h1>Simulasi Ujian TIK Kelas IX</h1>
+<p class="muted">Nama: <b>ALMIRA AISYAH</b><br>Sekolah: <b>SMPN 6 CIBITUNG</b></p>
+<p>Latihan mencakup perangkat komputer, jaringan, Microsoft Word, shortcut keyboard, blog dan vlog, struktur data, Microsoft Excel, serta visualisasi data sesuai kisi-kisi.</p>
+<div class="stats"><div class="stat"><b>45 soal</b>Pilihan ganda</div><div class="stat"><b>5 soal</b>Essay</div><div class="stat"><b>60 menit</b>Waktu pengerjaan</div></div>
+<p class="hint small">Pilihan ganda dapat diperiksa langsung dan dilengkapi pembahasan. Essay dinilai secara mandiri menggunakan pedoman jawaban pada halaman hasil.</p>
+<label for="student">Nama peserta</label><input id="student" type="text" value="Almira Aisyah">
+<p><button id="start">Mulai ujian</button></p>
+</section>
+<section id="quiz" class="hidden">
+<div class="top"><div><h1>Ujian TIK</h1><span id="studentLabel" class="muted"></span></div><div><span class="pill">Pilihan Ganda</span> <b id="timer">60:00</b></div></div>
+<div class="bar"><span id="progress"></span></div><div class="top muted"><span id="counter"></span><span id="topic"></span></div>
+<div id="qtext" class="question"></div><div id="options"></div><div id="feedback" class="feedback hidden"></div>
+<div class="nav"><button class="secondary" id="prev">Sebelumnya</button><div><button class="secondary" id="check">Periksa jawaban</button> <button id="next">Berikutnya</button></div></div>
+</section>
+<section id="essaySection" class="hidden">
+<div class="top"><h1>Bagian Essay</h1><b id="essayTimer">Sisa waktu 60:00</b></div>
+<p class="muted">Jawablah dengan kalimat sendiri. Jika diminta memberi contoh, tuliskan contoh yang tepat.</p>
+<div id="essays"></div><button id="finish">Selesaikan ujian</button>
+</section>
+<section id="result" class="hidden result">
+<h1>Hasil Simulasi</h1><p id="nameResult"></p><div class="score" id="score"></div><p id="scoreDetail"></p>
+<p class="small">Skor pilihan ganda maksimal 90 poin. Lima essay memiliki pedoman jawaban dengan skor maksimal 10 poin dan diperiksa secara mandiri.</p>
+<div class="review" id="review"></div><button onclick="location.reload()">Ulangi simulasi</button>
+</section>
+</main>
+<script>
+const DATA={
+questions:[
+["Perangkat komputer","Bagian komputer yang memiliki bentuk fisik, dapat dilihat dan disentuh disebut ...",["Hardware","Software","Brainware","Malware"],0,"Hardware adalah perangkat keras, yaitu komponen fisik komputer seperti keyboard, monitor, dan prosesor."],
+["Perangkat komputer","Berikut ini yang termasuk perangkat lunak sistem adalah ...",["Microsoft Word","Sistem operasi Windows","Mouse","Printer"],1,"Sistem operasi termasuk software sistem karena mengelola perangkat keras dan menyediakan layanan bagi aplikasi."],
+["Perangkat komputer","Perangkat yang digunakan untuk memasukkan teks dan angka ke komputer adalah ...",["Monitor","Speaker","Keyboard","Proyektor"],2,"Keyboard merupakan perangkat input untuk memasukkan huruf, angka, simbol, dan perintah."],
+["Proses kerja komputer","Urutan tahapan kerja komputer yang benar adalah ...",["Output, input, proses","Proses, output, input","Input, proses, output","Input, output, proses"],2,"Komputer menerima data (input), mengolahnya (process), lalu menghasilkan keluaran (output)."],
+["Proses kerja komputer","Saat siswa mengetik menggunakan keyboard, kegiatan tersebut merupakan tahap ...",["Input","Process","Output","Penyimpanan"],0,"Keyboard memasukkan data berupa teks ke komputer sehingga termasuk tahap input."],
+["Proses kerja komputer","CPU melakukan perhitungan dan pengambilan keputusan pada tahap ...",["Input","Process","Output","Distribusi"],1,"Pada tahap process, CPU mengolah data. ALU menangani operasi aritmetika dan logika, sedangkan CU mengatur alur instruksi."],
+["Jaringan komputer","Jaringan komputer yang mencakup area sangat kecil, misalnya koneksi antargawai pribadi, disebut ...",["WAN","MAN","PAN","LAN"],2,"PAN (Personal Area Network) menghubungkan perangkat pribadi dalam jangkauan dekat, misalnya ponsel dengan headset Bluetooth."],
+["Jaringan komputer","Jaringan yang biasanya menghubungkan komputer dalam satu ruangan, rumah, laboratorium, atau gedung sekolah adalah ...",["LAN","MAN","WAN","PAN"],0,"LAN (Local Area Network) mencakup area lokal yang relatif terbatas."],
+["Jaringan komputer","Jaringan yang menghubungkan beberapa jaringan dalam cakupan satu kota disebut ...",["PAN","LAN","MAN","WAN"],2,"MAN (Metropolitan Area Network) mencakup wilayah metropolitan atau satu kota."],
+["Jaringan komputer","Jaringan yang memiliki cakupan geografis sangat luas, bahkan antarnegara atau benua, disebut ...",["PAN","WAN","LAN","MAN"],1,"WAN (Wide Area Network) menghubungkan jaringan pada wilayah geografis yang luas."],
+["Microsoft Word","Fitur Font Size pada Microsoft Word digunakan untuk ...",["Mengubah ukuran huruf","Mengubah warna halaman","Menghapus paragraf","Mengatur margin"],0,"Font Size mengatur besar atau kecilnya ukuran karakter teks."],
+["Microsoft Word","Perintah Font Color berfungsi untuk ...",["Mengubah jenis kertas","Memberi warna pada teks","Mengatur jarak baris","Membuat kolom"],1,"Font Color digunakan untuk mengubah warna huruf atau teks."],
+["Microsoft Word","Ikon Bold atau kombinasi Ctrl + B digunakan untuk ...",["Memiringkan teks","Menggarisbawahi teks","Menebalkan teks","Menghapus teks"],2,"Bold membuat teks menjadi tebal agar lebih menonjol."],
+["Microsoft Word","Fitur Italic atau Ctrl + I berfungsi untuk ...",["Memiringkan teks","Menebalkan teks","Meratakan kanan","Mengganti kata"],0,"Italic memiringkan bentuk huruf atau teks."],
+["Microsoft Word","Alignment Left digunakan untuk meratakan paragraf ke ...",["Tengah","Kiri","Kanan","Kedua sisi"],1,"Alignment Left meratakan teks pada batas kiri."],
+["Microsoft Word","Alignment Right digunakan untuk meratakan paragraf ke ...",["Kiri","Tengah","Kanan","Kedua sisi"],2,"Alignment Right meratakan teks pada batas kanan."],
+["Microsoft Word","Tab Layout pada Microsoft Word berisi pengaturan utama untuk ...",["Tata letak halaman seperti margin, orientation, dan columns","Memeriksa ejaan saja","Menyisipkan rumus Excel","Mengubah nama file"],0,"Tab Layout memuat pengaturan tata letak halaman, antara lain margin, orientation, ukuran kertas, dan columns."]
+["Microsoft Word","Perintah Replace pada tab Home berguna untuk ...",["Mengubah orientasi halaman","Mencari dan mengganti teks tertentu","Menyisipkan gambar","Mengatur ukuran huruf"],1,"Replace mencari teks tertentu lalu menggantinya dengan teks lain."],
+["Microsoft Word","Pengaturan Margin digunakan untuk ...",["Mengatur batas tepi halaman dan ruang kosong di sekeliling dokumen","Mengubah warna huruf","Membuat daftar bernomor","Menyisipkan tabel"],0,"Margin mengatur jarak area pengetikan dari tepi halaman."],
+["Microsoft Word","Fitur Orientation digunakan untuk memilih ...",["Jenis font","Jumlah paragraf","Arah halaman Portrait atau Landscape","Warna halaman"],2,"Orientation menentukan orientasi halaman, umumnya Portrait (tegak) atau Landscape (mendatar)."],
+["Microsoft Word","Fitur Columns digunakan untuk ...",["Membagi teks menjadi beberapa kolom","Mengubah ukuran kertas","Menghapus halaman","Menebalkan judul"],0,"Columns membagi area teks menjadi dua kolom atau lebih, seperti tata letak koran."],
+["Microsoft Word","Page Break digunakan ketika kita ingin ...",["Mengganti warna teks","Memulai halaman baru pada titik tertentu","Mengubah bahasa dokumen","Mengatur jarak huruf"],1,"Page Break memaksa konten setelah titik tersebut dimulai pada halaman berikutnya."],
+["Microsoft Word","Text Border atau pengaturan border pada teks/paragraf digunakan untuk ...",["Memberi garis batas di sekitar teks atau paragraf","Menghapus seluruh dokumen","Mengubah ukuran kertas","Menghitung jumlah kata"],0,"Border memberi garis tepi pada teks atau paragraf sesuai pengaturan yang dipilih."],
+["Microsoft Word","Perintah Cut dengan Ctrl + X berfungsi untuk ...",["Menyalin teks tanpa menghapusnya","Memotong pilihan dan memindahkannya ke clipboard","Mencetak dokumen","Membatalkan perintah"],1,"Cut memindahkan pilihan ke clipboard sehingga dapat ditempelkan di tempat lain dengan Paste."],
+["Shortcut keyboard","Kombinasi Ctrl + Z digunakan untuk ...",["Menyimpan dokumen","Membatalkan tindakan terakhir (Undo)","Membuat dokumen baru","Memilih semua teks"],1,"Ctrl + Z menjalankan Undo untuk membatalkan tindakan terakhir."],
+["Shortcut keyboard","Kombinasi Ctrl + N pada aplikasi pengolah kata umumnya digunakan untuk ...",["Membuat dokumen baru","Mencetak dokumen","Menempelkan teks","Membuka dialog Replace"],0,"Ctrl + N membuat dokumen atau berkas baru."],
+["Shortcut keyboard","Kombinasi Ctrl + P berfungsi untuk ...",["Menyimpan dokumen","Memilih semua teks","Membuka perintah Print atau cetak","Memotong teks"],2,"Ctrl + P membuka tampilan atau dialog pencetakan."],
+["Shortcut keyboard","Kombinasi Ctrl + S digunakan untuk ...",["Menyimpan dokumen","Menyalin teks","Membuat dokumen baru","Menutup aplikasi"],0,"Ctrl + S menyimpan perubahan pada dokumen."],
+["Shortcut keyboard","Kombinasi Ctrl + A dan Ctrl + V secara berurutan berarti ...",["Membatalkan lalu mencetak","Memilih semua lalu menempelkan isi clipboard","Menyimpan lalu menutup","Memotong lalu menghapus permanen"],1,"Ctrl + A memilih semua isi pada area aktif. Ctrl + V menempelkan isi clipboard."],
+["Keyboard","Pada banyak aplikasi, Ctrl + Tab digunakan untuk ...",["Berpindah ke tab berikutnya","Menghapus tab","Mematikan komputer","Membuka menu cetak"],0,"Ctrl + Tab umumnya berpindah ke tab berikutnya pada aplikasi yang menggunakan sistem tab, seperti browser."],
+["Keyboard","Tombol Alt pada Windows sering digunakan bersama tombol lain untuk ...",["Mengaktifkan perintah melalui menu atau shortcut","Menambah kapasitas RAM","Menghapus sistem operasi","Mengganti perangkat keras"],0,"Alt digunakan dalam kombinasi keyboard, misalnya mengakses menu atau menjalankan shortcut tertentu."],
+["Keyboard","Tombol Shift digunakan untuk ...",["Menghapus file","Mengetik huruf kapital sementara atau karakter bagian atas tombol","Menyimpan dokumen","Membuka tab baru saja"],1,"Shift membantu mengetik huruf kapital sementara dan karakter alternatif pada tombol keyboard."],
+["Blog dan vlog","Konten digital yang terutama menyampaikan informasi melalui tulisan atau artikel pada halaman web disebut ...",["Vlog","Blog","Podcast","Spreadsheet"],1,"Blog merupakan media publikasi digital yang umumnya berisi tulisan, artikel, gambar, atau tautan."],
+["Blog dan vlog","Vlog merupakan singkatan dari ...",["Virtual Log","Video Blog","Visual Login","Verified Blog"],1,"Vlog atau video blog adalah blog yang menggunakan video sebagai media utama."],
+["Blog dan vlog","Persamaan blog dan vlog yang paling tepat adalah ...",["Keduanya hanya dapat dibaca tanpa internet","Keduanya merupakan media untuk menyampaikan informasi atau pengalaman kepada audiens","Keduanya wajib berbentuk tabel angka","Keduanya hanya berisi permainan"],1,"Blog dan vlog sama-sama media publikasi digital untuk berbagi informasi, cerita, pengalaman, atau opini. Perbedaan utamanya adalah format penyajian."],
+["Struktur data","Struktur data tree memiliki susunan seperti pohon yang dimulai dari simpul paling atas yang disebut ...",["Queue","Root","Array","Index"],1,"Root adalah simpul akar atau simpul awal pada struktur data tree. Simpul paling ujung yang tidak memiliki anak disebut leaf."],
+["Struktur data","Struktur data yang menyimpan sekumpulan elemen dengan tipe data sejenis dan dapat diakses menggunakan indeks disebut ...",["Array","Queue","Tree","Folder"],0,"Array menyimpan elemen dalam urutan dan setiap elemen dapat diakses melalui indeks."],
+["Struktur data","Queue menggunakan prinsip ...",["LIFO (Last In First Out)","FIFO (First In First Out)","Acak","Root dan leaf"],1,"Queue bekerja dengan prinsip FIFO: data yang pertama masuk akan menjadi data pertama yang keluar, seperti antrean."],
+["Microsoft Excel","Rumus Excel yang digunakan untuk menjumlahkan sekumpulan angka adalah ...",["=MIN()","=SUM()","=MAX()","=AVERAGE()"],1,"SUM menjumlahkan nilai dalam rentang sel, misalnya =SUM(B2:B6)."],
+["Microsoft Excel","Fungsi =AVERAGE(B2:B6) digunakan untuk menghitung ...",["Nilai terbesar","Jumlah data","Nilai rata-rata","Nilai terkecil"],2,"AVERAGE menghitung rata-rata aritmetika dari nilai pada rentang sel."],
+["Microsoft Excel","Jika ingin mencari nilai paling kecil dari sel C2 sampai C10, rumus yang tepat adalah ...",["=MAX(C2:C10)","=MIN(C2:C10)","=SUM(C2:C10)","=AVERAGE(C2:C10)"],1,"MIN mengembalikan nilai terkecil dari rentang yang ditentukan."],
+["Microsoft Excel","Fungsi MAX pada Excel digunakan untuk ...",["Mencari nilai terbesar","Mencari nilai terkecil","Menghitung rata-rata","Menggabungkan teks"],0,"MAX mengembalikan nilai terbesar dari sekumpulan angka."],
+["Visualisasi data","Diagram yang paling tepat untuk membandingkan jumlah siswa pada beberapa kelas adalah ...",["Diagram batang","Diagram garis","Diagram pencar","Diagram lingkaran saja"],0,"Diagram batang digunakan untuk membandingkan data angka antar kategori atau kelompok."],
+["Visualisasi data","Diagram garis paling tepat digunakan untuk menunjukkan ...",["Proporsi bagian terhadap keseluruhan","Perubahan atau tren dari waktu ke waktu","Hubungan dua variabel tanpa urutan waktu","Susunan folder"],1,"Diagram garis memperlihatkan pola perubahan atau tren, misalnya perubahan suhu harian."],
+["Visualisasi data","Diagram lingkaran digunakan untuk memperlihatkan ...",["Urutan antrean","Perbandingan perubahan waktu","Proporsi atau komposisi bagian terhadap keseluruhan","Hubungan dua variabel numerik"],2,"Diagram lingkaran menunjukkan proporsi setiap kategori terhadap total keseluruhan."],
+["Visualisasi data","Diagram pencar (scatter plot) digunakan terutama untuk ...",["Menampilkan hubungan antara dua variabel","Menunjukkan urutan langkah","Menulis paragraf","Membandingkan bentuk huruf"],0,"Diagram pencar menunjukkan hubungan dua variabel numerik. Polanya dapat menunjukkan korelasi positif, negatif, atau tidak tampak korelasi."]
+],
+essays:[
+["Perangkat keras, perangkat lunak, dan proses komputer","Jelaskan perbedaan hardware dan software. Berikan masing-masing dua contoh. Kemudian jelaskan tahapan input, process, dan output menggunakan contoh kegiatan mengetik tugas.","Hardware adalah komponen fisik yang dapat dilihat dan disentuh, misalnya keyboard dan monitor. Software adalah program/instruksi yang menjalankan tugas, misalnya sistem operasi dan Microsoft Word. Input: siswa mengetik melalui keyboard. Process: CPU mengolah karakter dan instruksi. Output: teks tampil pada monitor atau dicetak melalui printer."],
+["Jaringan komputer","Jelaskan perbedaan PAN, LAN, MAN, dan WAN berdasarkan cakupan wilayahnya. Berikan satu contoh untuk masing-masing jenis jaringan.","PAN mencakup perangkat pribadi dalam jarak dekat, misalnya ponsel dan headset Bluetooth. LAN mencakup area lokal seperti laboratorium komputer sekolah. MAN mencakup area satu kota. WAN mencakup wilayah geografis sangat luas, misalnya jaringan antar kota atau negara."],
+["Microsoft Word dan shortcut keyboard","Jelaskan fungsi dari lima fitur Microsoft Word berikut: Bold, Italic, Font Size, Margin, dan Orientation. Tuliskan pula fungsi shortcut Ctrl + X, Ctrl + Z, Ctrl + S, Ctrl + P, dan Ctrl + A.","Bold menebalkan teks. Italic memiringkan teks. Font Size mengatur ukuran huruf. Margin mengatur batas tepi halaman. Orientation memilih halaman Portrait atau Landscape. Ctrl+X memotong, Ctrl+Z membatalkan tindakan, Ctrl+S menyimpan, Ctrl+P mencetak, dan Ctrl+A memilih semua."],
+["Blog, vlog, dan struktur data","Jelaskan perbedaan blog dan vlog. Selanjutnya, jelaskan prinsip kerja queue dan array beserta satu contoh penggunaan masing-masing.","Blog umumnya menyampaikan konten melalui tulisan/artikel, sedangkan vlog menggunakan video. Queue menerapkan FIFO, data pertama masuk menjadi yang pertama keluar, seperti antrean kantin. Array menyimpan kumpulan elemen berurutan yang diakses menggunakan indeks, misalnya daftar nilai siswa."],
+["Excel dan diagram","Diketahui nilai pada sel B2 sampai B6 adalah 70, 80, 90, 60, dan 100. Tuliskan rumus Excel untuk menghitung jumlah, rata-rata, nilai terendah, dan nilai tertinggi. Sebutkan diagram yang tepat untuk membandingkan nilai antarkelas dan untuk melihat perubahan nilai dari waktu ke waktu.","Jumlah: =SUM(B2:B6) hasil 400. Rata-rata: =AVERAGE(B2:B6) hasil 80. Terendah: =MIN(B2:B6) hasil 60. Tertinggi: =MAX(B2:B6) hasil 100. Diagram batang cocok membandingkan nilai antarkelas, sedangkan diagram garis cocok melihat perubahan nilai dari waktu ke waktu."]
+]};
+const qs=DATA.questions, essays=DATA.essays;
+let idx=0,answers=Array(qs.length).fill(null),checked=Array(qs.length).fill(false),seconds=3600,timer=null,student="",essayShown=false;
+const $=id=>document.getElementById(id);
+function start(){student=$("student").value.trim();if(!student){alert("Masukkan nama peserta.");return}$("login").classList.add("hidden");$("quiz").classList.remove("hidden");$("studentLabel").textContent="Peserta: "+student;render();timer=setInterval(tick,1000)}
+$("start").addEventListener("click",start);
+function tick(){if(seconds<=0)return;seconds--;let m=String(Math.floor(seconds/60)).padStart(2,"0"),s=String(seconds%60).padStart(2,"0");$("timer").textContent=m+":"+s;$("essayTimer").textContent="Sisa waktu "+m+":"+s;if(seconds===0){clearInterval(timer);if(!$("essaySection").classList.contains("hidden"))finish();else showEssays()}}
+function render(){let q=qs[idx];$("counter").textContent=`Soal ${idx+1} dari ${qs.length}`;$("topic").textContent=q[0];$("qtext").textContent=q[1];$("options").innerHTML="";$("feedback").className="feedback hidden";$("feedback").textContent="";
+q[2].forEach((v,i)=>{let l=document.createElement("label");l.className="option";let r=document.createElement("input");r.type="radio";r.name="answer";r.checked=answers[idx]===i;r.addEventListener("change",()=>{answers[idx]=i;checked[idx]=false});l.append(r,document.createTextNode(v));$("options").append(l)});
+$("prev").disabled=idx===0;$("next").textContent=idx===qs.length-1?"Lanjut ke Essay":"Berikutnya";$("progress").style.width=((idx+1)/qs.length*100)+"%";if(checked[idx])showFeedback()}
+function showFeedback(){let q=qs[idx],ok=answers[idx]===q[3];$("feedback").className="feedback "+(ok?"good":"bad");$("feedback").innerHTML=`<b>${ok?"Jawaban benar":"Jawaban belum tepat"}</b><br>${q[4]}`;$("feedback").classList.remove("hidden")}
+$("check").addEventListener("click",()=>{if(answers[idx]===null){alert("Pilih jawaban terlebih dahulu.");return}checked[idx]=true;showFeedback()});
+$("prev").addEventListener("click",()=>{if(idx>0){idx--;render()}});
+$("next").addEventListener("click",()=>{if(idx<qs.length-1){idx++;render()}else showEssays()});
+function showEssays(){if(essayShown)return;essayShown=true;$("quiz").classList.add("hidden");$("essaySection").classList.remove("hidden");$("essays").innerHTML="";
+essays.forEach((e,i)=>{let d=document.createElement("div");d.className="essay";let h=document.createElement("h3");h.textContent=`Essay ${i+1}. ${e[0]}`;let p=document.createElement("p");p.textContent=e[1];let ta=document.createElement("textarea");ta.id="essay"+i;ta.placeholder="Tuliskan jawaban Anda...";d.append(h,p,ta);$("essays").append(d)})}
+$("finish").addEventListener("click",finish);
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function finish(){clearInterval(timer);let correct=0;qs.forEach((q,i)=>{if(answers[i]===q[3])correct++});$("essaySection").classList.add("hidden");$("quiz").classList.add("hidden");$("result").classList.remove("hidden");$("nameResult").textContent="Peserta: "+student;$("score").textContent=(correct*2)+"/90";$("scoreDetail").textContent=`Jawaban benar ${correct} dari ${qs.length} soal pilihan ganda. Setiap jawaban benar bernilai 2 poin.`;
+let out="<h2>Pembahasan pilihan ganda</h2>";qs.forEach((q,i)=>{let a=answers[i]===null?"Belum dijawab":q[2][answers[i]];out+=`<div class="essay"><b>${i+1}. ${q[0]}</b><p>${q[1]}</p><p>Jawaban siswa: ${esc(a)}<br><b>Kunci: ${esc(q[2][q[3]])}</b></p><p>${q[4]}</p></div>`});
+out+="<h2>Pedoman jawaban essay</h2>";essays.forEach((e,i)=>{let a=$("essay"+i)?.value||"";out+=`<div class="essay"><b>Essay ${i+1}. ${e[0]}</b><p><b>Jawaban siswa:</b><br>${esc(a).replace(/\n/g,"<br>")||"Belum diisi"}</p><div class="rubric"><b>Pedoman jawaban:</b><br>${esc(e[2])}</div><p>Skor maksimal: 2 poin</p></div>`});$("review").innerHTML=out}
+</script></body></html>
